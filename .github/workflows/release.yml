@@ -1,0 +1,36 @@
+name: Release
+
+# Push a tag like v0.1.0 to build the static Raspberry Pi binary and publish a GitHub release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check tag matches Cargo.toml version
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME != v$version"; exit 1; }
+
+      # Always a clean build: the runner starts with an empty target/.
+      - name: Build aarch64 static binary
+        run: ./scripts/build-pi.sh
+
+      - name: Package
+        run: |
+          cp dist/climed climed-linux-arm64
+          sha256sum climed-linux-arm64 > climed-linux-arm64.sha256
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" climed-linux-arm64 climed-linux-arm64.sha256 \
+            --title "$GITHUB_REF_NAME" --generate-notes

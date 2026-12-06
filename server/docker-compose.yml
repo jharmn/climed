@@ -1,0 +1,9 @@
+# Server-side notifier: subscribes to the sensor node's alert/status topics on your MQTT broker
+# and forwards them to Telegram. Run alongside (or add to) the compose project that runs your
+# broker so the `mosquitto` hostname in mqttwarn.ini resolves; otherwise set it to the broker's IP.
+services:
+  mqttwarn:
+    image: ghcr.io/mqtt-tools/mqttwarn-standard:latest
+    restart: unless-stopped
+    volumes:
+      - ./mqttwarn.ini:/etc/mqttwarn/mqttwarn.ini:ro

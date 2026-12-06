@@ -1,0 +1,4 @@
+# Raspberry Pi Zero 2 W: quad Cortex-A53, 64-bit Raspberry Pi OS.
+# musl + crt-static gives a fully static binary with no glibc/NSS runtime dependency.
+[target.aarch64-unknown-linux-musl]
+rustflags = ["-C", "target-cpu=cortex-a53", "-C", "target-feature=+crt-static"]

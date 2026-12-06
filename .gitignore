@@ -1,0 +1,4 @@
+/target
+/dist
+app_config.toml
+tailscale_state.json
