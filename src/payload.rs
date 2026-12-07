@@ -21,12 +21,16 @@ fn round(v: f64, places: i32) -> f64 {
     (v * f).round() / f
 }
 
+/// `humidity_pct` is left out entirely when the sensor has no humidity sensor (BMP280).
 pub fn reading(r: &Reading) -> Value {
-    json!({
+    let mut v = json!({
         "temperature_c": round(r.temperature_c, 2),
-        "humidity_pct": round(r.humidity_pct, 1),
         "pressure_hpa": round(r.pressure_hpa, 1),
-    })
+    });
+    if let Some(h) = r.humidity_pct {
+        v["humidity_pct"] = json!(round(h, 1));
+    }
+    v
 }
 
 pub fn telemetry(device: &str, r: &Reading) -> String {
@@ -56,4 +60,27 @@ pub fn alert(device: &str, a: &Alert) -> String {
 
 pub fn logs(device: &str, lines: &[String]) -> String {
     json!({ "device": device, "ts": unix_time(), "lines": lines }).to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reading_includes_humidity_only_when_measured() {
+        let mut r = Reading {
+            temperature_c: 21.456,
+            humidity_pct: Some(48.33),
+            pressure_hpa: 1012.64,
+        };
+        let v = reading(&r);
+        assert_eq!(v["temperature_c"], 21.46);
+        assert_eq!(v["humidity_pct"], 48.3);
+        assert_eq!(v["pressure_hpa"], 1012.6);
+
+        r.humidity_pct = None;
+        let v = reading(&r);
+        assert!(v.get("humidity_pct").is_none());
+        assert_eq!(v["temperature_c"], 21.46);
+    }
 }

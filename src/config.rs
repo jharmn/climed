@@ -148,7 +148,7 @@ fn default_mqtt_port() -> u16 {
 pub struct SensorConfig {
     /// I2C bus number (`/dev/i2c-N`). On a Raspberry Pi, bus 1 is the GPIO header (pins 3/5).
     pub i2c_bus: u8,
-    /// BME280 address: 0x76 (SDO to GND) or 0x77 (SDO to VCC).
+    /// BME280/BMP280 address: 0x76 (SDO to GND) or 0x77 (SDO to VCC).
     pub i2c_address: u8,
     /// Use a simulated sensor instead of real hardware (development / bench testing).
     pub mock: bool,

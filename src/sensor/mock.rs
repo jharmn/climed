@@ -20,7 +20,7 @@ impl Sensor for MockSensor {
         let phase = self.start.elapsed().as_secs_f64() / 1800.0 * std::f64::consts::TAU;
         Ok(Reading {
             temperature_c: 22.0 + 10.0 * phase.sin(),
-            humidity_pct: 55.0 - 20.0 * phase.sin(),
+            humidity_pct: Some(55.0 - 20.0 * phase.sin()),
             pressure_hpa: 1013.25,
         })
     }

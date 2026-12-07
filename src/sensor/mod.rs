@@ -13,7 +13,8 @@ pub use mock::MockSensor;
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 pub struct Reading {
     pub temperature_c: f64,
-    pub humidity_pct: f64,
+    /// `None` when the sensor can't measure humidity (BMP280).
+    pub humidity_pct: Option<f64>,
     pub pressure_hpa: f64,
 }
 
@@ -22,7 +23,7 @@ pub struct Reading {
 pub enum SensorError {
     #[error("I2C error: {0}")]
     I2c(String),
-    #[error("unexpected chip id 0x{0:02x} (BME280 is 0x60; 0x58 is a BMP280, which has no humidity sensor)")]
+    #[error("unexpected chip id 0x{0:02x} (expected 0x60 for a BME280 or 0x58 for a BMP280)")]
     WrongChip(u8),
     #[error("implausible reading: {0}")]
     Implausible(String),
@@ -62,10 +63,10 @@ fn open_hardware(_cfg: &SensorConfig) -> Result<Box<dyn Sensor>, SensorError> {
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 pub(crate) fn check_plausible(r: Reading) -> Result<Reading, SensorError> {
     let ok = r.temperature_c.is_finite()
-        && r.humidity_pct.is_finite()
         && r.pressure_hpa.is_finite()
+        && r.humidity_pct
+            .is_none_or(|h| h.is_finite() && (0.0..=100.0).contains(&h))
         && (-40.0..=85.0).contains(&r.temperature_c)
-        && (0.0..=100.0).contains(&r.humidity_pct)
         && (300.0..=1100.0).contains(&r.pressure_hpa);
     if ok {
         Ok(r)

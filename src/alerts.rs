@@ -133,6 +133,8 @@ impl AlertTracker {
             temp,
             t.temp_min_c,
         );
+        // No humidity sensor (BMP280): humidity conditions are neither raised nor cleared.
+        let Some(hum) = hum else { return out };
         check(
             Condition::HumidityLow,
             hum < t.humidity_min_pct,
@@ -223,9 +225,24 @@ mod tests {
     fn reading(t: f64, h: f64) -> Reading {
         Reading {
             temperature_c: t,
-            humidity_pct: h,
+            humidity_pct: Some(h),
             pressure_hpa: 1013.0,
         }
+    }
+
+    #[test]
+    fn no_humidity_sensor_still_checks_temperature_only() {
+        let mut s = AlertTracker::default();
+        let t0 = Instant::now();
+        // Far below humidity_min_pct would alert if humidity were measured; temp is too high.
+        let r = Reading {
+            temperature_c: 31.0,
+            humidity_pct: None,
+            pressure_hpa: 1013.0,
+        };
+        let a = s.evaluate_reading(&r, &thresholds(), t0, REPEAT);
+        assert_eq!(a.len(), 1);
+        assert_eq!(a[0].condition, Condition::TempHigh);
     }
 
     #[test]

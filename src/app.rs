@@ -156,7 +156,7 @@ impl App {
                 self.sensor_failures = 0;
                 tracing::info!(
                     temp_c = format_args!("{:.2}", reading.temperature_c),
-                    humidity_pct = format_args!("{:.1}", reading.humidity_pct),
+                    humidity_pct = reading.humidity_pct.map(|h| format!("{h:.1}")),
                     pressure_hpa = format_args!("{:.1}", reading.pressure_hpa),
                     "reading"
                 );
@@ -361,7 +361,7 @@ humidity_min_pct = 40.0
             .unwrap();
         let reading = crate::sensor::Reading {
             temperature_c: 21.456,
-            humidity_pct: 50.0,
+            humidity_pct: Some(50.0),
             pressure_hpa: 1000.0,
         };
         mqtt.publish(

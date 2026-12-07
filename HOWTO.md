@@ -24,7 +24,9 @@ You'll need:
 
 - **A Raspberry Pi Zero 2 W, 3, 4, 5 or 400**, with a microSD card (8 GB or more) and power
   supply. The original Pi Zero / Zero W and Pi 1 can't run 64-bit software and aren't supported.
-- **A BME280 sensor board.** Check it says BME280, not BMP280: the BMP280 has no humidity sensor.
+- **A BME280 sensor board.** A BMP280 also works, but it has no humidity sensor, so you only get
+  temperature and pressure and no humidity alerts. Boards sold as "BME280" are sometimes BMP280s;
+  climed logs which one it found (`BME280 detected` or `BMP280 detected`).
 - **4 female-to-female jumper wires.**
 - **A [Tailscale](https://tailscale.com) account.**
 - **An MQTT broker on your tailnet**, such as [Mosquitto](https://mosquitto.org/) or Home
@@ -94,6 +96,8 @@ You should see a reading such as:
 ```json
 {"humidity_pct":48.3,"pressure_hpa":1012.6,"temperature_c":21.47}
 ```
+
+A BMP280 gives the same without `humidity_pct`, plus a `BMP280 detected` warning.
 
 If it fails, try the sensor's other address with `climed read --address 0x77`. If that works,
 use `i2c_address = 0x77` in the next step. Otherwise see [Troubleshooting](#troubleshooting).
@@ -277,7 +281,7 @@ Required: `[device] name`, `[mqtt] broker_address`, and `temp_max_c`, `temp_min_
 | `[sensor] mock` | `false` | Simulated readings, for testing without hardware |
 | `[thresholds] temp_max_c` | required | Alert above this temperature (°C) |
 | `[thresholds] temp_min_c` | required | Alert below this temperature (°C) |
-| `[thresholds] humidity_min_pct` | required | Alert below this humidity (%) |
+| `[thresholds] humidity_min_pct` | required | Alert below this humidity (%). Ignored with a BMP280. |
 | `[thresholds] humidity_max_pct` | none | Alert above this humidity (%) |
 | `[alerts] repeat_after_secs` | `3600` | Repeat an alert this often while it persists |
 | `[alerts] sensor_failure_alert_after` | `3` | Failed reads in a row before `sensor_offline` |
@@ -303,7 +307,8 @@ Check the logs first: `journalctl -u climed -n 50` over SSH, or subscribe to the
 |---|---|
 | `/dev/i2c-1` … `No such file or directory` | I2C is off. Repeat [step 3](#3-enable-i2c) and reboot. |
 | `Remote I/O error` or another I2C error | Try `--address 0x77`. Check the wiring; swapped SDA/SCL is the usual mistake. Make sure the wires are fully seated. |
-| `unexpected chip id 0x58` | The board is a BMP280, which can't measure humidity. You need a BME280. |
+| `BMP280 detected` | The board is a BMP280, which can't measure humidity. Temperature and pressure still work; for humidity, fit a BME280 and restart climed. |
+| `unexpected chip id 0x..` | Something other than a BME280 or BMP280 is at that address. Check `i2c_address` and the board. |
 | `ERROR ... netmon error ... Resource busy` | Harmless; logged by tailscale-rs at startup. |
 | `node is not authorized` / `auth key rejected` | The auth key is missing, mistyped, expired or used up. Generate a new one and restart. |
 | `timed out opening tailnet TCP connection` | The tailnet policy blocks the broker or its replies. Add both grants from [Tailnet access rules](#tailnet-access-rules). |

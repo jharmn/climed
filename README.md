@@ -1,7 +1,7 @@
 # climed
 
 A climate-sensor daemon for Linux single-board computers. climed reads a BME280 (temperature,
-humidity, pressure) over I2C and publishes telemetry, online/offline status and threshold alerts
+humidity, pressure) or BMP280 (temperature, pressure) over I2C and publishes telemetry, online/offline status and threshold alerts
 to MQTT.
 
 It can join your [Tailscale](https://tailscale.com) network **in-process** via
@@ -87,13 +87,14 @@ and `ts` (Unix seconds).
 
 | Topic | Retained | Payload |
 |---|---|---|
-| `<prefix>/telemetry` | no | `{"temperature_c":21.47,"humidity_pct":48.3,"pressure_hpa":1012.6}` |
+| `<prefix>/telemetry` | no | `{"temperature_c":21.47,"humidity_pct":48.3,"pressure_hpa":1012.6}` (no `humidity_pct` with a BMP280) |
 | `<prefix>/status` | yes | `{"state":"online"\|"offline","version":"…","tailnet_ip":"…"}` (`tailnet_ip` is `null` when offline or using the OS network) |
 | `<prefix>/status/log` | no | `{"lines":[…]}` |
 | `<prefix>/alert/<condition>/<raised\|cleared>` | no | `{"condition","state","reminder","value","limit"}` |
 
 Conditions: `temp_high`, `temp_low`, `humidity_low`, `humidity_high`, `sensor_offline` (which
-carries `failures` and `error` instead of `value`/`limit`).
+carries `failures` and `error` instead of `value`/`limit`). The humidity conditions are never raised
+with a BMP280; climed detects the chip at startup, so no setting changes when you swap boards.
 
 ## Network modes
 

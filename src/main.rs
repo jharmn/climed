@@ -1,6 +1,6 @@
-//! climed: a climate-sensor daemon. Reads a BME280 (temperature/humidity/pressure) over I2C and
-//! publishes telemetry, status and threshold alerts to MQTT, optionally through an in-process
-//! tailscale-rs node so the device needs no `tailscaled`.
+//! climed: a climate-sensor daemon. Reads a BME280 (temperature/humidity/pressure) or BMP280
+//! (temperature/pressure) over I2C and publishes telemetry, status and threshold alerts to MQTT,
+//! optionally through an in-process tailscale-rs node so the device needs no `tailscaled`.
 
 mod alerts;
 mod app;
